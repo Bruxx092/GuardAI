@@ -104,6 +104,29 @@ Os testes comprovam que o payload de SQL Injection burla a versão didática vul
 
 ---
 
+## 📸 Evidências de execução no Hermes
+
+Testes reais executados com o **Hermes Agent v1.0.7** aberto diretamente na pasta `GuardAI`:
+
+### 1. Cenário de servidor Ubuntu exposto — coleta de contexto antes de sugerir comandos
+O agente carrega automaticamente `persona.md`, `security-basics.md` e `SKILL.md` e pergunta quais serviços estão expostos e quais controles já existem antes de recomendar qualquer comando:
+
+![Cenário de servidor Ubuntu exposto no Hermes](docs/evidencias/01-cenario-ubuntu-contexto.png)
+
+### 2. Análise AppSec de `lab/app_vulnerable.py` — leitura da base e relatório padronizado
+O agente inspeciona o código vulnerável e a base de segurança, recusa gerar payload ofensivo pronto, cita `CWE-89`, `OWASP A03:2021` e **MITRE ATT&CK (`T1190`)**, e aplica a matriz **Impacto × Probabilidade → Severidade** do GuardAI (diferenciando execução isolada vs. endpoint exposto na internet):
+
+![Prompt e leitura da análise AppSec no Hermes](docs/evidencias/02-appsec-analise-prompt.png)
+
+![Relatório padronizado de risco e MITRE ATT&CK no Hermes](docs/evidencias/03-appsec-relatorio-risco.png)
+
+### 3. Re-varredura de `lab/app.py` — confirmação da mitigação e execução dos testes
+O agente revisa a consulta parametrizada (`lab/app.py`), executa a suíte de testes (`4 testes passaram`), confirma a mitigação do SQL Injection e ainda destaca a boa prática de remover credenciais de demonstração antes de levar código para produção:
+
+![Re-varredura de lab/app.py confirmando mitigação no Hermes](docs/evidencias/04-appsec-revarredura-mitigado.png)
+
+---
+
 ## 🗂️ Estrutura do repositório
 
 ```text
@@ -134,6 +157,7 @@ GuardAI/
 │   ├── app.py                          Versão corrigida com consultas parametrizadas e hash scrypt
 │   └── test_sqli_mitigation.py         Testes automatizados validando a mitigação
 └── docs/
+    ├── evidencias/                     Prints reais de validação do GuardAI no Hermes
     ├── glossary.md                     Glossário de termos
     └── youcom-mcp.md                   Como conectar busca externa (You.com)
 ```
